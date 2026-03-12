@@ -1,54 +1,23 @@
 import React from "react";
 import Input from "./Input";
 import { isNotEmpty, isEmail } from "../util/validation";
+import useInput from "../util/useInput";
 
 export default function Login() {
-  // const [email, setEmail] = React.useState('');
-  // const [password, setPassword] = React.useState('');
-  const [enteredValues, setEnteredValues] = React.useState({
-    email: "",
-    password: "",
+ 
+  const {enteredValue:email, isInvalid:emailIsInvalid, handleValueChange:handleEmailChange, handleTouched:handleEmailBlur} = useInput("", (v)=>{
+    // console.log(v, isNotEmpty(v), isEmail(v))
+    return isNotEmpty(v) && isEmail(v) ;
   });
 
-  const [touchedValues, setTouchedValues] = React.useState({
-    email: false,
-    password: false,
+    const {enteredValue:password, isInvalid:passwordIsInvalid, handleValueChange:handlePasswordChange, handleTouched:handlePasswordBlur} = useInput("", (v)=>{
+    return isNotEmpty(v);
   });
-  const emailIsInvalid =
-    touchedValues?.email && !isEmail(enteredValues?.email) && !isNotEmpty(enteredValues?.email);
-  const passwordIsInvalid = touchedValues?.password && !isNotEmpty(enteredValues?.password);
-  const handleInputChange = (event) => {
-    console.log(event.target.name);
-    const { name, value } = event.target;
-    setEnteredValues((prevValues) => ({
-      ...prevValues,
-      [name]: value,
-    }));
-
-    // rest to false when user starts typing again
-    setTouchedValues((prevValues) => ({
-      ...prevValues,
-      [name]: false,
-    }));
-  };
-
-  const handleBlur = (event) => {
-    const { name } = event.target;
-    setTouchedValues((prevValues) => {
-      return {
-        ...prevValues,
-        [name]: true,
-      };
-    });
-  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    setTouchedValues({
-      email: true,
-      password: true, 
-    })
-    console.log(enteredValues.email, enteredValues.password);
+
+    console.log(email, password);
     console.log("Login successful!");
   };
   return (
@@ -62,10 +31,10 @@ export default function Login() {
           error={
             emailIsInvalid ? "Please enter a valid email address." : undefined
           }
-          onBlur={handleBlur}
-          value={enteredValues.email}
+          onBlur={handleEmailBlur}
+          value={email}
           name="email"
-          onChange={(e) => handleInputChange(e)}
+          onChange={handleEmailChange}
         />
 
         <Input
@@ -73,8 +42,9 @@ export default function Login() {
           id={"password"}
           type={"password"}
           name="password"
-          value={enteredValues.password}
-          onChange={(e) => handleInputChange(e)}
+          value={password}
+          onChange={handlePasswordChange}
+          onBlur={handlePasswordBlur}
           error={passwordIsInvalid && "Password is empty"}
         />
       </div>
